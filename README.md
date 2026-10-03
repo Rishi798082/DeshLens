@@ -26,3 +26,7 @@ See [architecture documentation](docs/architecture.md) and the [development guid
 ## V0.1: healthcare vertical slice
 
 The first product slice will focus on healthcare intelligence. It will establish the project’s patterns for provenance, deterministic metrics and analysis, transparent AI explanations, and geographic comparisons before expanding to other governance domains.
+
+## PostgreSQL persistence
+
+The SRS IMR ingestion service requires `DATABASE_URL` to persist observations. Set it to a PostgreSQL connection URL before calling the service. Observation batches are committed transactionally; a database error or existing unique-key conflict rolls back the entire batch.
