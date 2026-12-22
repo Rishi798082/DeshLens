@@ -48,6 +48,7 @@ export type CountryScores = {
   domain_scores: DomainScore[];
   overall_score: string | null;
   weighted_coverage: string;
+  latest_year: number | null;
 };
 
 export type ScoresResponse = {
@@ -137,6 +138,25 @@ export function getIndicatorSeries(
   return requestJson(`/api/v1/global/series?${params.toString()}`);
 }
 
+export function getScoreHistory(
+  domain: string,
+  options: {
+    fromYear?: number;
+    toYear?: number;
+    countries?: string[];
+  } = {},
+): Promise<ScoreHistoryResponse> {
+  const params = new URLSearchParams({
+    domain,
+    from_year: String(options.fromYear ?? 2005),
+    to_year: String(options.toYear ?? 2024),
+  });
+  if (options.countries?.length) {
+    params.set("countries", options.countries.join(","));
+  }
+  return requestJson(`/api/v1/global/scores/history?${params.toString()}`);
+}
+
 export function getGlobalScores(
   year: number,
   countries?: string[],
@@ -147,3 +167,23 @@ export function getGlobalScores(
   }
   return requestJson(`/api/v1/global/scores?${params.toString()}`);
 }
+
+export type ScoreHistoryPoint = {
+  year: number;
+  score: string | null;
+  coverage: string;
+};
+
+export type CountryScoreHistory = {
+  country_code: string;
+  country_name: string;
+  points: ScoreHistoryPoint[];
+};
+
+export type ScoreHistoryResponse = {
+  domain: string;
+  from_year: number;
+  to_year: number;
+  countries: CountryScoreHistory[];
+  methodology: string;
+};

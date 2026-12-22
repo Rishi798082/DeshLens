@@ -55,6 +55,7 @@ class CountryScores(BaseModel):
     domain_scores: list[DomainScore]
     overall_score: Decimal | None
     weighted_coverage: Decimal
+    latest_year: int | None = None
 
 
 class ScoresResponse(BaseModel):
@@ -62,3 +63,23 @@ class ScoresResponse(BaseModel):
     weights: dict[str, Decimal]
     methodology: str
     countries: list[CountryScores]
+
+
+class ScoreHistoryPoint(BaseModel):
+    year: int
+    score: Decimal | None
+    coverage: Decimal
+
+
+class CountryScoreHistory(BaseModel):
+    country_code: str
+    country_name: str
+    points: list[ScoreHistoryPoint]
+
+
+class ScoreHistoryResponse(BaseModel):
+    domain: str
+    from_year: int
+    to_year: int
+    countries: list[CountryScoreHistory]
+    methodology: str

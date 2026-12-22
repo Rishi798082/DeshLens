@@ -59,4 +59,9 @@ Phase 1 adds comparative country analytics across the 14 catalogue domains
 - **Dashboard:** `/global` (tabs: Global / Domain / Sub-National) shows a
   world choropleth, focus-country domain scores, an overall-score chart, an
   indicator trend vs the median country, and the full weighted score table.
-  The Indian state IMR view remains at `/`.
+  Clicking a country focuses it (Shift+click compares), and trend cards can
+  toggle between actual values and performance scores over a maximum
+  20-year annual range. The Indian view at `/` is restricted to States/UTs
+  only, annual (YEAR) data only, with an interactive India map, State/UT
+  rankings by actual IMR, and annual trends (`GET /api/v1/analytics/imr/years`
+  and `/imr/trend`).

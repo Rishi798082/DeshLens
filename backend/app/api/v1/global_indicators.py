@@ -9,6 +9,7 @@ from ...modules.global_indicators.schemas import (
     DomainSummary,
     IndicatorInfo,
     IndicatorSeries,
+    ScoreHistoryResponse,
     ScoresResponse,
 )
 from ...modules.global_indicators.service import GlobalService
@@ -75,3 +76,28 @@ def get_scores(
     countries: str | None = Query(default=None),
 ) -> ScoresResponse:
     return service.get_scores(year, _parse_countries(countries))
+
+
+@router.get("/scores/history", response_model=ScoreHistoryResponse)
+def get_score_history(
+    service: GlobalServiceDependency,
+    domain: str = Query(default="Overall"),
+    from_year: int = Query(default=2005, ge=1960, le=2100),
+    to_year: int = Query(default=2024, ge=1960, le=2100),
+    countries: str | None = Query(default=None),
+) -> ScoreHistoryResponse:
+    if from_year > to_year:
+        raise HTTPException(
+            status_code=422, detail="from_year must be on or before to_year."
+        )
+    if to_year - from_year > 19:
+        raise HTTPException(
+            status_code=422,
+            detail="Historical range is limited to 20 years.",
+        )
+    try:
+        return service.get_score_history(
+            domain, _parse_countries(countries), from_year, to_year
+        )
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error

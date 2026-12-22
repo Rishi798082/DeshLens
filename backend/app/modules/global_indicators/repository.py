@@ -108,6 +108,23 @@ class GlobalRepository:
         query += "ORDER BY g.name, o.period_start"
         return self._fetch_all(query, tuple(parameters))
 
+    def list_latest_years(self) -> list[tuple[Any, ...]]:
+        """Latest reporting year per country across catalogue-mapped indicators."""
+        return self._fetch_all(
+            """
+            SELECT g.code, MAX(EXTRACT(YEAR FROM o.period_start))::int AS latest_year
+            FROM observations AS o
+            JOIN metrics AS m ON m.id = o.metric_id
+            JOIN geographies AS g ON g.id = o.geography_id
+            WHERE m.external_code IS NOT NULL
+              AND o.time_granularity = 'YEAR'
+              AND o.value IS NOT NULL
+              AND g.type = 'COUNTRY'
+              AND g.code IS NOT NULL
+            GROUP BY g.code
+            """
+        )
+
     def list_year_values(self, year: int) -> list[tuple[Any, ...]]:
         """All directional-catalogue observation values for one year (score input)."""
         return self._fetch_all(

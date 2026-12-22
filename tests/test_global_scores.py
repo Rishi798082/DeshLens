@@ -78,6 +78,31 @@ class GlobalScoresTest(TestCase):
         self.assertIsNone(demographics.score)
         self.assertEqual(demographics.indicators_used, 0)
 
+    def test_score_history_uses_same_scoring(self) -> None:
+        service = GlobalService(FakeGlobalRepository())
+        history = service.get_score_history("Overall", ["IND", "FRA"], 2024, 2024)
+        by_code = {c.country_code: c for c in history.countries}
+        self.assertEqual(len(by_code["IND"].points), 1)
+        self.assertAlmostEqual(float(by_code["IND"].points[0].score), 0.0, places=6)
+        self.assertAlmostEqual(
+            float(by_code["FRA"].points[0].score),
+            ((4.4444444 + 5) / 2 * 8 + 9.6 * 12) / 20,
+            places=4,
+        )
+
+        healthcare = service.get_score_history(
+            "Healthcare", ["FRA"], 2024, 2024
+        )
+        self.assertAlmostEqual(
+            float(healthcare.countries[0].points[0].score), 9.6, places=6
+        )
+
+    def test_score_history_rejects_unknown_domain(self) -> None:
+        with self.assertRaises(LookupError):
+            GlobalService(FakeGlobalRepository()).get_score_history(
+                "Nope", ["IND"], 2024, 2024
+            )
+
     def test_weights_sum_to_100_and_cover_all_mockup_domains(self) -> None:
         self.assertEqual(
             sum(self.response.weights.values(), Decimal(0)), Decimal("100")

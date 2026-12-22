@@ -6,11 +6,14 @@ from decimal import Decimal
 from .repository import GlobalRepository
 from .schemas import (
     CountryInfo,
+    CountryScoreHistory,
     CountryScores,
     DomainScore,
     DomainSummary,
     IndicatorInfo,
     IndicatorSeries,
+    ScoreHistoryPoint,
+    ScoreHistoryResponse,
     ScoresResponse,
     SeriesPoint,
 )
@@ -109,16 +112,11 @@ class GlobalService:
         ]
         return IndicatorSeries(code=code, name=metric[0], unit=metric[1], points=points)
 
-    def get_scores(
-        self,
-        year: int,
-        country_codes: list[str] | None = None,
-        weights: dict[str, Decimal] | None = None,
-    ) -> ScoresResponse:
-        weights = weights or DEFAULT_WEIGHTS
+    def _compute_country_scores(
+        self, year: int, weights: dict[str, Decimal]
+    ) -> list[CountryScores]:
         rows = self.repository.list_year_values(year)
 
-        # metric key -> {country_code: value}; keep display metadata alongside
         metric_values: dict[tuple[str, str], dict[str, Decimal]] = defaultdict(dict)
         metric_direction: dict[tuple[str, str], str] = {}
         country_names: dict[str, str] = {}
@@ -128,7 +126,6 @@ class GlobalService:
             metric_direction[key] = direction
             country_names[ccode] = cname
 
-        # Normalise each directional indicator to 0-10 across countries.
         per_country_domain: dict[str, dict[str, list[Decimal]]] = defaultdict(
             lambda: defaultdict(list)
         )
@@ -152,8 +149,6 @@ class GlobalService:
 
         countries: list[CountryScores] = []
         for ccode, name in country_names.items():
-            if country_codes and ccode not in country_codes:
-                continue
             domain_scores: list[DomainScore] = []
             weighted_sum = Decimal(0)
             weight_present = Decimal(0)
@@ -198,6 +193,97 @@ class GlobalService:
                 c.country_name,
             )
         )
+        return countries
+
+    def _latest_years(self) -> dict[str, int]:
+        list_latest = getattr(self.repository, "list_latest_years", None)
+        if not callable(list_latest):
+            return {}
+        return {row[0]: int(row[1]) for row in list_latest()}
+
+    def get_scores(
+        self,
+        year: int,
+        country_codes: list[str] | None = None,
+        weights: dict[str, Decimal] | None = None,
+    ) -> ScoresResponse:
+        weights = weights or DEFAULT_WEIGHTS
+        countries = self._compute_country_scores(year, weights)
+        latest = self._latest_years()
+        for country in countries:
+            country.latest_year = latest.get(country.country_code)
+        if country_codes:
+            wanted = set(country_codes)
+            countries = [c for c in countries if c.country_code in wanted]
         return ScoresResponse(
             year=year, weights=weights, methodology=METHODOLOGY, countries=countries
+        )
+
+    def get_score_history(
+        self,
+        domain: str,
+        country_codes: list[str] | None,
+        from_year: int,
+        to_year: int,
+        weights: dict[str, Decimal] | None = None,
+    ) -> ScoreHistoryResponse:
+        weights = weights or DEFAULT_WEIGHTS
+        if domain != "Overall" and domain not in weights:
+            raise LookupError(f"Unknown score domain: {domain!r}")
+
+        wanted = set(country_codes) if country_codes else None
+        collected: dict[str, dict[str, object]] = {}
+        for year in range(from_year, to_year + 1):
+            for country in self._compute_country_scores(year, weights):
+                if wanted is not None and country.country_code not in wanted:
+                    continue
+                if domain == "Overall":
+                    score = country.overall_score
+                else:
+                    entry = next(
+                        (
+                            d
+                            for d in country.domain_scores
+                            if d.domain_name == domain
+                        ),
+                        None,
+                    )
+                    score = entry.score if entry else None
+                record = collected.setdefault(
+                    country.country_code,
+                    {"name": country.country_name, "points": {}},
+                )
+                record["points"][year] = (score, country.weighted_coverage)  # type: ignore[index]
+
+        if country_codes:
+            ordered_codes = list(country_codes)
+        else:
+            ordered_codes = sorted(
+                collected, key=lambda code: str(collected[code]["name"])
+            )
+
+        countries: list[CountryScoreHistory] = []
+        for code in ordered_codes:
+            record = collected.get(code)
+            name = str(record["name"]) if record else code
+            points_by_year = record["points"] if record else {}  # type: ignore[union-attr]
+            points = []
+            for year in range(from_year, to_year + 1):
+                score, coverage = points_by_year.get(  # type: ignore[union-attr]
+                    year, (None, Decimal(0))
+                )
+                points.append(
+                    ScoreHistoryPoint(year=year, score=score, coverage=coverage)
+                )
+            countries.append(
+                CountryScoreHistory(
+                    country_code=code, country_name=name, points=points
+                )
+            )
+        return ScoreHistoryResponse(
+            domain=domain,
+            from_year=from_year,
+            to_year=to_year,
+            countries=countries,
+            methodology=METHODOLOGY,
         )
