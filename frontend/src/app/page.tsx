@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import SiteHeader from "@/components/layout/SiteHeader";
 import ImrChart from "@/components/analytics/ImrChart";
 import {
   AnalyticsApiError,
@@ -269,7 +268,7 @@ export default async function Home({ searchParams }: PageProps) {
   if ("error" in query) {
     return (
       <main className="site-shell">
-        <SiteHeader />
+        <SiteHeader active="subnational" />
         <section className="page-intro">
           <p className="eyebrow">Healthcare · vital statistics</p>
           <h1>Infant mortality across India</h1>
@@ -342,7 +341,7 @@ export default async function Home({ searchParams }: PageProps) {
 
   return (
     <main className="site-shell">
-      <SiteHeader />
+      <SiteHeader active="subnational" />
       <section className="page-intro">
         <p className="eyebrow">Healthcare · vital statistics</p>
         <h1>Infant mortality across India</h1>
@@ -542,19 +541,3 @@ export default async function Home({ searchParams }: PageProps) {
   );
 }
 
-function SiteHeader() {
-  return (
-    <header className="site-header">
-      <Link href="/" className="brand" aria-label="DeshLens home">
-        <span className="brand-mark" aria-hidden="true">
-          D
-        </span>
-        <span>
-          <strong>DeshLens</strong>
-          <small>Governance Intelligence</small>
-        </span>
-      </Link>
-      <span className="header-topic">Population health</span>
-    </header>
-  );
-}

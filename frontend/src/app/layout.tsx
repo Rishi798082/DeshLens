@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DeshLens | Infant Mortality Rate",
+  title: "DeshLens | Governance Intelligence",
   description:
-    "Explore sourced Infant Mortality Rate observations for Indian states and union territories.",
+    "Compare countries across 14 development domains (2005-2024) and explore sourced Infant Mortality Rate observations for Indian states and union territories.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
