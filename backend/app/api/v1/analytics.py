@@ -46,6 +46,25 @@ def get_imr_statistics(
         raise HTTPException(status_code=422, detail=str(error)) from error
 
 
+@router.get("/imr/years", response_model=list[int])
+def list_imr_years(service: AnalyticsServiceDependency) -> list[int]:
+    return service.list_imr_years()
+
+
+@router.get("/imr/trend", response_model=list[IMRObservation])
+def get_imr_trend(
+    service: AnalyticsServiceDependency,
+    geographies: str = Query(min_length=1),
+    from_year: int = Query(default=2005, ge=1960, le=2100),
+    to_year: int = Query(default=2024, ge=1960, le=2100),
+) -> list[IMRObservation]:
+    names = [name.strip() for name in geographies.split(",") if name.strip()]
+    try:
+        return service.get_imr_trend(names, from_year, to_year)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
 @router.get(
     "/imr/{geography_name}",
     response_model=list[IMRObservation],

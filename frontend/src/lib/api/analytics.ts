@@ -131,3 +131,20 @@ export function compareImrGeographies(
 export function getImrStatistics(period: ImrPeriod): Promise<ImrStatistics> {
   return requestJson(`/api/v1/analytics/imr/statistics?${periodQuery(period)}`);
 }
+
+export function getImrYears(): Promise<number[]> {
+  return requestJson("/api/v1/analytics/imr/years");
+}
+
+export function getImrTrend(
+  geographies: string[],
+  fromYear: number,
+  toYear: number,
+): Promise<ImrObservation[]> {
+  const params = new URLSearchParams({
+    geographies: geographies.join(","),
+    from_year: String(fromYear),
+    to_year: String(toYear),
+  });
+  return requestJson(`/api/v1/analytics/imr/trend?${params.toString()}`);
+}

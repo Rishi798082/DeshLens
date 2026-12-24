@@ -631,3 +631,429 @@ tbody tr:last-child td {
     padding: 13px;
   }
 }
+
+/* ---- Phase 1 global dashboard (Global / Domain / Sub-National) ---- */
+
+.site-header {
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.view-tab {
+  padding: 7px 18px;
+  border: 1px solid #2f5aa0;
+  border-radius: 6px;
+  background: #4472c4;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.view-tab:hover {
+  background: #3563a5;
+}
+
+.view-tab.is-active {
+  background: #1d4e89;
+  box-shadow: inset 0 0 0 1px #ffffff55;
+}
+
+.global-layout {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 20px;
+}
+
+.domain-sidebar {
+  position: sticky;
+  top: 16px;
+  padding: 18px;
+  border: 1px solid #d9e2ec;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.domain-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 10px;
+}
+
+.domain-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: #334155;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.domain-link small {
+  color: #7a8aa0;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.domain-link:hover {
+  background: #f1f5f9;
+}
+
+.domain-link.is-active {
+  background: #e7eefb;
+  color: #1d4e89;
+  font-weight: 700;
+}
+
+.sidebar-note {
+  margin-top: 14px;
+  color: #718096;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.global-main {
+  display: grid;
+  min-width: 0;
+  gap: 20px;
+}
+
+.global-top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.global-stack {
+  display: grid;
+  gap: 20px;
+}
+
+.world-map {
+  width: 100%;
+  height: 400px;
+  border: 1px solid #dfe9e4;
+  border-radius: 12px;
+  background: #eef4f1;
+  z-index: 0;
+}
+
+.world-map .leaflet-container {
+  background: transparent;
+  font: inherit;
+}
+
+.focus-code {
+  color: #718096;
+  font-size: 0.55em;
+}
+
+.focus-overall {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0 2px;
+}
+
+.focus-overall strong {
+  color: #1d4e89;
+  font-size: 34px;
+}
+
+.focus-overall span {
+  color: #718096;
+  font-size: 12px;
+}
+
+.focus-coverage {
+  color: #718096;
+  font-size: 12px;
+}
+
+.focus-domain-list {
+  margin: 12px 0 0;
+}
+
+.focus-domain-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px dotted #dfe6ee;
+  font-size: 12.5px;
+}
+
+.focus-domain-row dt {
+  color: #42516a;
+}
+
+.focus-domain-row dd {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+}
+
+.focus-domain-row dd small {
+  color: #7a8aa0;
+}
+
+.score-chart {
+  width: 100%;
+  height: 360px;
+}
+
+.series-chart {
+  width: 100%;
+  height: 320px;
+}
+
+.score-table-wrap {
+  max-height: 600px;
+  overflow: auto;
+}
+
+table.score-table {
+  min-width: 1480px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.score-table th,
+.score-table td {
+  padding: 7px 8px;
+  border: 1px solid #e2e8f0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.score-table th:first-child {
+  text-align: left;
+}
+
+.score-table thead th {
+  background: #f4f7fb;
+  color: #14425d;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.weight-note {
+  display: block;
+  color: #7a8aa0;
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.overall-cell {
+  background: #f4f7fb;
+}
+
+.methodology {
+  margin-top: 16px;
+  color: #42516a;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.methodology summary {
+  color: #1d4e89;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 1000px) {
+  .global-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .domain-sidebar {
+    position: static;
+  }
+
+  .domain-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .domain-link {
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .global-top-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .world-map {
+    height: 300px;
+  }
+
+  .score-chart {
+    height: 300px;
+  }
+
+  .view-tab {
+    padding: 6px 11px;
+    font-size: 11px;
+  }
+}
+
+/* ---- Interactive comparison enhancements ---- */
+
+.india-map {
+  width: 100%;
+  height: 420px;
+  border: 1px solid #dfe9e4;
+  border-radius: 12px;
+  background: #eef4f1;
+  z-index: 0;
+}
+
+.india-map .leaflet-container {
+  background: transparent;
+  font: inherit;
+}
+
+.country-tooltip {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.mode-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid #b8c6d9;
+  border-radius: 8px;
+}
+
+.mode-tab {
+  padding: 7px 14px;
+  background: #ffffff;
+  color: #42516a;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mode-tab + .mode-tab {
+  border-left: 1px solid #b8c6d9;
+}
+
+.mode-tab:hover {
+  background: #f1f5fa;
+}
+
+.mode-tab.is-active {
+  background: #1d4e89;
+  color: #ffffff;
+}
+
+.compare-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid #d9e2ec;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.compare-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px 4px 12px;
+  border: 1px solid #b8c6d9;
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 12px;
+}
+
+.compare-chip a {
+  color: #1d4e89;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.compare-chip .compare-remove {
+  padding: 0 5px;
+  color: #8a3b2e;
+  font-weight: 700;
+}
+
+.domain-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.domain-chip {
+  padding: 5px 12px;
+  border: 1px solid #b8c6d9;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #42516a;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.domain-chip:hover {
+  background: #f1f5fa;
+}
+
+.domain-chip.is-active {
+  border-color: #1d4e89;
+  background: #1d4e89;
+  color: #ffffff;
+}
+
+.indicator-definition {
+  margin: 0 0 10px;
+  color: #718096;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.missing-note {
+  margin-top: 12px;
+  color: #718096;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.filter-fields select[multiple] {
+  min-height: 64px;
+}
+
+@media (max-width: 520px) {
+  .india-map {
+    height: 320px;
+  }
+
+  .mode-tab {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+}

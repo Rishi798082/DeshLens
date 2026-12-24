@@ -1,0 +1,140 @@
+domain,kpi,unit,direction,india_source,global_source,wb_code,wb_source,scope
+Economy,GSDP / GDP,US$ (billion),HIGHER,"MoSPI, RBI Handbook of Statistics","World Bank WDI, IMF WEO",NY.GDP.MKTP.CD,2,GLOBAL_PROXY
+Economy,Real GSDP / GDP Growth,% per year,HIGHER,"MoSPI, RBI","World Bank WDI, IMF WEO",NY.GDP.MKTP.KD.ZG,2,GLOBAL_PROXY
+Economy,GSDP / GDP per Capita,US$,HIGHER,"MoSPI, RBI","World Bank WDI, IMF WEO",NY.GDP.PCAP.CD,2,GLOBAL_PROXY
+Economy,NSDP per Capita,US$ (PPP),HIGHER,"MoSPI, RBI","World Bank WDI, IMF WEO",NY.GDP.PCAP.PP.CD,2,GLOBAL_PROXY
+Economy,Agriculture Share of GVA,% of value added,NEUTRAL,"MoSPI, RBI",World Bank WDI,NV.AGR.TOTL.ZS,2,GLOBAL
+Economy,Industry Share of GVA,% of value added,NEUTRAL,"MoSPI, RBI",World Bank WDI,NV.IND.TOTL.ZS,2,GLOBAL
+Economy,Services Share of GVA,% of value added,NEUTRAL,"MoSPI, RBI",World Bank WDI,NV.SRV.TOTL.ZS,2,GLOBAL
+Economy,Gross Fixed Capital Formation,% of GDP,HIGHER,MoSPI,World Bank WDI,NE.GDI.TOTL.ZS,2,GLOBAL
+Economy,CPI Inflation,% per year,LOWER,"MoSPI, RBI","World Bank WDI, IMF WEO",FP.CPI.TOTL.ZG,2,GLOBAL
+Economy,GVA per Worker / Productivity,US$ (PPP),HIGHER,"MoSPI, PLFS","ILOSTAT, World Bank",SL.GDP.PCAP.EM.KD,2,GLOBAL_PROXY
+Employment & Income,Labour Force Participation Rate (LFPR),% of population 15+,HIGHER,MoSPI PLFS,"ILOSTAT, World Bank",SL.TLF.CACT.ZS,2,GLOBAL
+Employment & Income,Worker Population Ratio (WPR),% of population 15+,HIGHER,MoSPI PLFS,"ILOSTAT, World Bank",SL.EMP.TOTL.SP.ZS,2,GLOBAL
+Employment & Income,Unemployment Rate,% of labour force,LOWER,MoSPI PLFS,ILOSTAT,SL.UEM.TOTL.ZS,2,GLOBAL
+Employment & Income,Female LFPR,% of female population 15+,HIGHER,MoSPI PLFS,"ILOSTAT, World Bank",SL.TLF.CACT.FE.ZS,2,GLOBAL
+Employment & Income,Youth Unemployment,% of labour force 15-24,LOWER,MoSPI PLFS,ILOSTAT,SL.UEM.TOTL.NE.ZS,2,GLOBAL
+Employment & Income,Youth NEET,% of youth 15-24,LOWER,MoSPI PLFS,ILOSTAT,SL.UEM.NEET.ZS,2,GLOBAL
+Employment & Income,Informal Employment,% of employed,LOWER,MoSPI PLFS,ILOSTAT,,2,INDIA
+Employment & Income,Employment by Sector,% of employment,NEUTRAL,MoSPI PLFS,ILOSTAT,SL.AGR.EMPL.ZS,2,GLOBAL_PROXY
+Employment & Income,Average Wage / Earnings,US$ per month,HIGHER,MoSPI PLFS,ILOSTAT,,2,INDIA
+Employment & Income,Monthly Per Capita Consumption Expenditure (MPCE),currency per month,HIGHER,MoSPI HCES,World Bank,,2,INDIA
+Healthcare,Infant Mortality Rate (IMR),"deaths per 1,000 live births",LOWER,Census / ORGI SRS,"WHO, UNICEF, UNFPA",SP.DYN.IMRT.IN,2,GLOBAL
+Healthcare,Maternal Mortality Ratio (MMR),"deaths per 100,000 live births",LOWER,Census / ORGI SRS,"WHO, UNICEF, UNFPA",SH.STA.MMRT,2,GLOBAL
+Healthcare,Life Expectancy,years,HIGHER,"Census / SRS, RBI","WHO, World Bank, UNDP",SP.DYN.LE00.IN,2,GLOBAL
+Healthcare,Under-5 Mortality Rate,"deaths per 1,000 live births",LOWER,"MoHFW, Census / SRS","UNICEF, WHO",SH.DYN.MORT,2,GLOBAL
+Healthcare,Institutional Births,% of births,HIGHER,"NHMS, MoHFW","WHO, UNICEF",SH.STA.BRTC.ZS,2,GLOBAL_PROXY
+Healthcare,Full Immunization Coverage,% of children 12-23 months,HIGHER,"NHMS, MoHFW","WHO, UNICEF",SH.IMM.IDPT,2,GLOBAL_PROXY
+Healthcare,Hospital Beds per Population,"per 1,000 people",HIGHER,"MoHFW, RBI",WHO,SH.MED.BEDS.ZS,2,GLOBAL
+Healthcare,Doctors / Medical Personnel per Population,"per 1,000 people",HIGHER,"MoHFW, RBI",WHO,SH.MED.PHYS.ZS,2,GLOBAL
+Healthcare,Health Expenditure per Capita,US$,HIGHER,"National Health Accounts, MoHFW",WHO,SH.XPD.PCAP.CD,2,GLOBAL
+Healthcare,Government Health Expenditure,% of GDP,HIGHER,"National Health Accounts, MoHFW",WHO,SH.XPD.GHED.GD.ZS,2,GLOBAL
+Education,Literacy Rate,% age 15+,HIGHER,"Census, MoSPI","UNESCO UIS, World Bank",SE.ADT.LITR.ZS,2,GLOBAL
+Education,Primary Gross Enrolment Ratio,% gross,HIGHER,"UDISE, MoE",UNESCO UIS,SE.PRM.ENRR,2,GLOBAL
+Education,Secondary Gross Enrolment Ratio,% gross,HIGHER,"UDISE, MoE",UNESCO UIS,SE.SEC.ENRR,2,GLOBAL
+Education,Higher Education GER,% gross,HIGHER,"UDISE, MoE",UNESCO UIS,SE.TER.ENRR,2,GLOBAL
+Education,School Dropout Rate,%,LOWER,"UDISE, MoE",UNESCO UIS,SE.PRM.DROP.ZS,2,GLOBAL
+Education,Pupil-Teacher Ratio,ratio,LOWER,"UDISE, MoE",UNESCO UIS,SE.PRM.PRAT.P5,2,GLOBAL
+Education,School Infrastructure Availability,index,HIGHER,"UDISE, MoE",UNESCO UIS,,2,INDIA
+Education,School Electricity Access,% of schools,HIGHER,"UDISE, MoE","UNESCO UIS, World Bank",,2,INDIA
+Education,School Internet Access,% of schools,HIGHER,"UDISE, MoE",UNESCO UIS,,2,INDIA
+Education,Higher Education GER / GPI,ratio,HIGHER,"AISHE, MoE",UNESCO UIS,,2,INDIA
+Infrastructure,Electricity Access,% of population,HIGHER,"MoSPI, CEA",World Bank,EG.ELC.ACCS.ZS,2,GLOBAL
+Infrastructure,Per-Capita Electricity Consumption,kWh per capita,HIGHER,"MoSPI, CEA",World Bank,EG.USE.ELEC.KH.PC,2,GLOBAL
+Infrastructure,Installed Electricity Capacity,GW,HIGHER,CEA,"IEA, World Bank",EG.USE.CAPR.GW,2,GLOBAL_PROXY
+Infrastructure,Renewable Electricity Capacity / Share,% ,HIGHER,"CEA, MNRE","IRENA, World Bank",EG.ELC.RNEW.ZS,2,GLOBAL
+Infrastructure,Road Density,km per 100 sq km,HIGHER,"MoRTH, RBI",World Bank,,2,INDIA
+Infrastructure,National Highway Density,km per 100 sq km,HIGHER,"MoRTH, RBI",World Bank,,2,INDIA
+Infrastructure,Railway Route Density,km per 100 sq km,HIGHER,"Indian Railways, RBI",World Bank,IS.RRD.TOTL.KM,2,GLOBAL_PROXY
+Infrastructure,Internet Usage,% of population,HIGHER,TRAI,"ITU, World Bank",IT.NET.USER.ZS,2,GLOBAL
+Infrastructure,Broadband Penetration,per 100 people,HIGHER,TRAI,ITU,IT.NET.BBND.P2,2,GLOBAL
+Infrastructure,Household Tap Water Access,% of population,HIGHER,Jal Jeevan Mission,WHO/UNICEF JMP,SH.H2O.SMDW.ZS,2,GLOBAL_PROXY
+Business & Investment,Registered Factories,count,HIGHER,MoSPI ASI,UNIDO,,2,INDIA
+Business & Investment,Factory Employment,count,HIGHER,MoSPI ASI,UNIDO,,2,INDIA
+Business & Investment,Factory GVA,currency,HIGHER,MoSPI ASI,UNIDO,,2,INDIA
+Business & Investment,MSME Density,"per 100,000 people",HIGHER,Ministry of MSME,World Bank,,2,INDIA
+Business & Investment,Bank Credit / GDP,% of GDP,HIGHER,RBI,World Bank,FD.AST.PRVT.GD.ZS,2,GLOBAL_PROXY
+Business & Investment,Bank Deposits / GDP,% of GDP,HIGHER,RBI,World Bank,,2,INDIA
+Business & Investment,Recognised Startups,count,HIGHER,DPIIT,World Bank,,2,INDIA
+Business & Investment,Patents / Innovation Output,count,HIGHER,"DPIIT, IP India",WIPO,,2,INDIA
+Business & Investment,Exports,% of GDP,HIGHER,"Ministry of Commerce, RBI","WTO, World Bank",NE.EXP.GNFS.ZS,2,GLOBAL
+Agriculture,Agricultural GVA,% of GDP,NEUTRAL,MoSPI,World Bank,NV.AGR.TOTL.ZS,2,GLOBAL
+Agriculture,Foodgrain Production,index (2014-16=100),HIGHER,Ministry of Agriculture,FAO,AG.PRD.FOOD.XD,2,GLOBAL_PROXY
+Agriculture,Crop Yield,kg per hectare,HIGHER,Ministry of Agriculture,FAO,AG.YLD.CREL.KG,2,GLOBAL_PROXY
+Agriculture,Cultivated Area,% of land area,NEUTRAL,Ministry of Agriculture,"FAOSTAT, AQUASTAT",AG.LND.ARBL.ZS,2,GLOBAL_PROXY
+Agriculture,Irrigated Area,% of agricultural land,HIGHER,Ministry of Agriculture,"FAOSTAT, AQUASTAT",AG.LND.IRIG.AG.ZS,2,GLOBAL
+Agriculture,Cropping Intensity,%,HIGHER,Ministry of Agriculture,FAO,,2,INDIA
+Agriculture,Fertiliser Consumption,% of fertilizer production,NEUTRAL,Ministry of Agriculture,FAOSTAT,AG.CON.FERT.ZS,2,GLOBAL_PROXY
+Agriculture,Milk Production,tonnes,HIGHER,Department of Animal Husbandry,FAOSTAT,,2,INDIA
+Agriculture,Fisheries Production,tonnes,HIGHER,Department of Fisheries,FAOSTAT,,2,INDIA
+Agriculture,Agricultural Exports,% of merchandise exports,HIGHER,Ministry of Commerce,"WTO, FAOSTAT",TX.VAL.FOOD.ZS.WT,2,GLOBAL_PROXY
+Poverty & Inclusion,Multidimensional Poverty Headcount,% of population,LOWER,NITI Aayog MPI,"UNDP, World Bank",,2,INDIA
+Poverty & Inclusion,MPI Intensity,index,LOWER,NITI Aayog MPI,UNDP,,2,INDIA
+Poverty & Inclusion,Poverty Headcount,% at US$2.15/day,LOWER,MoSPI HCES,World Bank,SI.POV.DDAY,2,GLOBAL
+Poverty & Inclusion,Consumption Expenditure,US$ per capita,HIGHER,MoSPI HCES,World Bank,NE.CON.PCAP.CD,2,GLOBAL_PROXY
+Poverty & Inclusion,Consumption Inequality / Gini,Gini index,LOWER,MoSPI HCES,World Bank,SI.POV.GINI,2,GLOBAL
+Poverty & Inclusion,Health Insurance Coverage,% covered,HIGHER,"NHMS, MoHFW",WHO,SH.UHC.SRVS.CI,2,GLOBAL_PROXY
+Poverty & Inclusion,Social Protection Coverage,% covered,HIGHER,Ministry of Labour / Social security data,ILO,,2,INDIA
+Poverty & Inclusion,Kutcha Housing,% of households,LOWER,"Census, NFHS",World Bank,,2,INDIA
+Poverty & Inclusion,Sanitation Deprivation,% practicing open defecation,LOWER,"Census, NFHS",WHO/UNICEF JMP,SH.STA.ODFC.ZS,2,GLOBAL_PROXY
+Poverty & Inclusion,Drinking-Water Deprivation,% lacking safely managed water,LOWER,"Census, NFHS, JJM",WHO/UNICEF JMP,SH.H2O.SMDW.ZS,2,GLOBAL_PROXY
+Safety & Justice,Overall Crime Rate,"per 100,000 people",LOWER,NCRB,UNODC,,2,INDIA
+Safety & Justice,Violent Crime Rate,"per 100,000 people",LOWER,NCRB,UNODC,,2,INDIA
+Safety & Justice,Crimes Against Women,"per 100,000 people",LOWER,NCRB,UNODC,,2,INDIA
+Safety & Justice,Crimes Against Children,"per 100,000 people",LOWER,NCRB,"UNICEF, UNODC",,2,INDIA
+Safety & Justice,Homicide / Murder Rate,"per 100,000 people",LOWER,NCRB,"UNODC, World Bank",VC.IHR.PSRC.P5,2,GLOBAL
+Safety & Justice,Cybercrime Rate,"per 100,000 people",LOWER,NCRB,UNODC,,2,INDIA
+Safety & Justice,Road Accident Deaths,"per 100,000 people",LOWER,MoRTH,WHO,SH.STA.TRAF.P5,2,GLOBAL_PROXY
+Safety & Justice,Prison Population Rate,"per 100,000 people",LOWER,NCRB,UNODC,,2,INDIA
+Safety & Justice,Prison Occupancy,%,LOWER,NCRB,UNODC,,2,INDIA
+Safety & Justice,Conviction / Case Disposal Rate,%,HIGHER,NCRB,UNODC,,2,INDIA
+Environment,PM2.5 Exposure,µg/m³ annual average,LOWER,CPCB,"WHO, World Bank",EN.ATM.PM25.MC.M3,2,GLOBAL
+Environment,PM10 Exposure,µg/m³,LOWER,CPCB,WHO,,2,INDIA
+Environment,Air Quality Index (AQI),index,LOWER,CPCB,"UNEP, WHO",,2,INDIA
+Environment,Water Quality,index,LOWER,CPCB,"UNEP, WHO",,2,INDIA
+Environment,Forest Cover %, % of land area,HIGHER,Forest Survey of India,"FAO, World Bank",AG.LND.FRST.ZS,2,GLOBAL
+Environment,Forest Cover Change,% change,NEUTRAL,Forest Survey of India,FAO,AG.LND.FRST.K2,2,GLOBAL_PROXY
+Environment,Tree Cover,% of land area,HIGHER,Forest Survey of India,FAO,,2,INDIA
+Environment,Mangrove Cover,sq km,HIGHER,Forest Survey of India,FAO,,2,INDIA
+Environment,Carbon Stock,tonnes carbon,HIGHER,Forest Survey of India,"FAO, IPCC",,2,INDIA
+Environment,Rainfall Anomaly,% deviation from normal,NEUTRAL,IMD,WMO,,2,INDIA
+Urban Development,Urbanization Rate,% of population,NEUTRAL,"Census, MoSPI","World Bank, UN DESA",SP.URB.TOTL.IN.ZS,2,GLOBAL
+Urban Development,Urban Population Growth,% per year,NEUTRAL,"Census, MoSPI","World Bank, UN DESA",SP.URB.GROW,2,GLOBAL
+Urban Development,Housing Shortage,count,LOWER,MoHUA,UN-Habitat,,2,INDIA
+Urban Development,PMAY Housing Completion,% completed,HIGHER,MoHUA,World Bank,,2,INDIA
+Urban Development,Slum Population / Housing,% of urban population,LOWER,MoHUA,UN-Habitat,EN.POP.SLUM.UR.ZS,2,GLOBAL
+Urban Development,Solid Waste Generation,tonnes per day,NEUTRAL,"CPCB, MoHUA",UN-Habitat,,2,INDIA
+Urban Development,Solid Waste Processing,% processed,HIGHER,"CPCB, MoHUA",World Bank,,2,INDIA
+Urban Development,Sewerage / Sanitation Coverage,% with safely managed sanitation,HIGHER,"MoHUA, AMRUT",WHO/UNICEF JMP,SH.STA.SMSS.ZS,2,GLOBAL
+Urban Development,Urban Water Supply,% with safely managed drinking water,HIGHER,"MoHUA, AMRUT",WHO/UNICEF JMP,SH.H2O.SMDW.ZS,2,GLOBAL
+Urban Development,Municipal Revenue per Capita,currency,HIGHER,MoHUA,World Bank,,2,INDIA
+Governance & Public Finance,Fiscal Deficit / GSDP,% of GDP,LOWER,"CAG, RBI",IMF,,2,INDIA
+Governance & Public Finance,Revenue Deficit / GSDP,% of GDP,LOWER,"CAG, RBI",IMF,,2,INDIA
+Governance & Public Finance,State Debt / GSDP,% of GDP,LOWER,"CAG, RBI",IMF,GC.DOD.TOTL.GD.ZS,2,GLOBAL_PROXY
+Governance & Public Finance,Interest Payments / Revenue,% of revenue,LOWER,"CAG, RBI",IMF,GC.XPN.INTP.RV.ZS,2,GLOBAL_PROXY
+Governance & Public Finance,Own-Tax Revenue / GSDP,% of GDP,HIGHER,"CAG, RBI",IMF,GC.TAX.TOTL.GD.ZS,2,GLOBAL_PROXY
+Governance & Public Finance,Capital Expenditure / GSDP,% of GDP,HIGHER,"CAG, RBI",IMF,GC.XPN.CAPT.GD.ZS,2,GLOBAL_PROXY
+Governance & Public Finance,Social-Sector Expenditure,% of GDP,HIGHER,"RBI, CAG",IMF,,2,INDIA
+Governance & Public Finance,Voter Turnout,% of electors,HIGHER,Election Commission of India,International IDEA,,2,INDIA
+Governance & Public Finance,Government Effectiveness,index (-2.5 to 2.5),HIGHER,—,World Bank WDI,GE.EST,57,GLOBAL
+Governance & Public Finance,Rule of Law / Corruption Indicators,index (-2.5 to 2.5),HIGHER,—,World Bank WDI,CC.EST,57,GLOBAL
+Quality of Life,Life Expectancy,years,HIGHER,"Census / SRS, RBI","WHO, World Bank, UNDP",SP.DYN.LE00.IN,2,GLOBAL
+Quality of Life,Healthy Life Expectancy,years,HIGHER,MoHFW,WHO,,2,INDIA
+Quality of Life,Household Consumption,US$ per capita,HIGHER,MoSPI HCES,World Bank,NE.CON.PCAP.CD,2,GLOBAL_PROXY
+Quality of Life,Health Insurance Coverage,% covered,HIGHER,NFHS,WHO,SH.UHC.SRVS.CI,2,GLOBAL_PROXY
+Quality of Life,Improved Sanitation,% with safely managed sanitation,HIGHER,"Census, NFHS",WHO/UNICEF JMP,SH.STA.SMSS.ZS,2,GLOBAL
+Quality of Life,Improved Drinking Water,% with safely managed drinking water,HIGHER,"Census, NFHS",WHO/UNICEF JMP,SH.H2O.SMDW.ZS,2,GLOBAL
+Quality of Life,Housing Quality,index,HIGHER,"Census, NFHS","UN-Habitat, World Bank",,2,INDIA
+Quality of Life,Air Pollution Exposure,µg/m³ PM2.5,LOWER,CPCB,WHO,EN.ATM.PM25.MC.M3,2,GLOBAL
+Quality of Life,Road-Traffic Mortality,"per 100,000 people",LOWER,MoRTH,WHO,SH.STA.TRAF.P5,2,GLOBAL
+Quality of Life,Electricity Access,% of population,HIGHER,MoSPI,World Bank,EG.ELC.ACCS.ZS,2,GLOBAL
+Demographics,Population,persons,NEUTRAL,"Census, MoSPI",UN Population Division,SP.POP.TOTL,2,GLOBAL
+Demographics,Population Growth,% per year,NEUTRAL,"Census, MoSPI",UN Population Division,SP.POP.GROW,2,GLOBAL
+Demographics,Population Density,persons per sq km,NEUTRAL,"Census, MoSPI","World Bank, UN Population Division",EN.POP.DNST,2,GLOBAL
+Demographics,Urban Population Share,% of population,NEUTRAL,"Census, MoSPI",UN Population Division,SP.URB.TOTL.IN.ZS,2,GLOBAL
+Demographics,Sex Ratio,females per 100 males,NEUTRAL,Census,UN Population Division,SP.POP.TOTL.FE.ZS,2,GLOBAL_PROXY
+Demographics,Total Fertility Rate,births per woman,NEUTRAL,"SRS, NFHS","UN Population Division, World Bank",SP.DYN.TFRT.IN,2,GLOBAL
+Demographics,Birth Rate,"per 1,000 people",NEUTRAL,SRS,UN Population Division,SP.DYN.CBRT.IN,2,GLOBAL
+Demographics,Death Rate,"per 1,000 people",NEUTRAL,SRS,UN Population Division,SP.DYN.CDRT.IN,2,GLOBAL
+Demographics,Age Dependency Ratio,%,NEUTRAL,"Census, MoSPI",UN Population Division,SP.POP.DPND,2,GLOBAL
+Demographics,Working-Age Population Share,% age 15-64,NEUTRAL,"Census, MoSPI",UN Population Division,SP.POP.1564.TO.ZS,2,GLOBAL

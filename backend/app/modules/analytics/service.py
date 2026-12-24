@@ -62,6 +62,21 @@ class AnalyticsService:
             raise MissingGeographiesError(missing_names)
         return observations
 
+    def list_imr_years(self) -> list[int]:
+        return self.repository.list_imr_years()
+
+    def get_imr_trend(
+        self,
+        geography_names: list[str],
+        from_year: int,
+        to_year: int,
+    ) -> list[IMRObservation]:
+        if not geography_names:
+            raise ValueError("At least one geography is required for a trend.")
+        if from_year > to_year:
+            raise ValueError("from_year must be on or before to_year.")
+        return self.repository.list_imr_trend(geography_names, from_year, to_year)
+
     def calculate_statistics(self, period: IMRPeriod) -> IMRStatistics:
         observations = self.repository.list_imr_observations(period)
         if not observations:

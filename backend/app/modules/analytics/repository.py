@@ -83,6 +83,63 @@ ORDER BY geography.name, source.release_version NULLS LAST, source.id
         rows = self._fetch_all(query, parameters)
         return [self._map_observation(row) for row in rows]
 
+    def list_imr_years(self) -> list[int]:
+        """Distinct calendar years with annual (YEAR granularity) IMR data."""
+        rows = self._fetch_all(
+            """
+            SELECT DISTINCT EXTRACT(YEAR FROM observation.period_start)::int AS year
+            FROM observations AS observation
+            JOIN metrics AS metric ON metric.id = observation.metric_id
+            JOIN geographies AS geography ON geography.id = observation.geography_id
+            WHERE metric.name = 'Infant Mortality Rate'
+              AND observation.time_granularity = 'YEAR'
+              AND geography.type = 'STATE_UT'
+            ORDER BY year DESC
+            """,
+            (),
+        )
+        return [int(row[0]) for row in rows]
+
+    def list_imr_trend(
+        self,
+        geography_names: list[str],
+        from_year: int,
+        to_year: int,
+    ) -> list[IMRObservation]:
+        """Annual IMR observations for geographies across a year range.
+
+        Only years with reported data return rows; missing years stay missing.
+        """
+        query = """
+SELECT
+    geography.name,
+    geography.type,
+    metric.name,
+    observation.value,
+    metric.unit,
+    observation.period_start,
+    observation.period_end,
+    observation.time_granularity,
+    observation.quality_status,
+    source.title,
+    source.source_url,
+    source.release_version
+FROM observations AS observation
+JOIN metrics AS metric
+    ON metric.id = observation.metric_id
+JOIN geographies AS geography
+    ON geography.id = observation.geography_id
+JOIN sources AS source
+    ON source.id = observation.source_id
+WHERE metric.name = 'Infant Mortality Rate'
+    AND observation.time_granularity = 'YEAR'
+    AND EXTRACT(YEAR FROM observation.period_start) BETWEEN %s AND %s
+    AND geography.name = ANY(%s)
+ORDER BY geography.name, observation.period_start, source.release_version NULLS LAST, source.id
+"""
+        rows = self._fetch_all(query, (from_year, to_year, geography_names))
+        return [self._map_observation(row) for row in rows]
+
     def _fetch_all(
         self,
         query: str,
