@@ -8,6 +8,9 @@ import type { ScoreChartEntry } from "@/components/global/ScoreChart";
 import ScoreHistoryChart from "@/components/global/ScoreHistoryChart";
 import SeriesChart from "@/components/global/SeriesChart";
 import type { SeriesMode } from "@/components/global/SeriesChart";
+import GlobalScoreTable from "@/components/global/GlobalScoreTable";
+import TopBottomChart from "@/components/global/TopBottomChart";
+import type { LeaderEntry } from "@/components/global/TopBottomChart";
 import {
   GlobalApiError,
   getGlobalScores,
@@ -94,6 +97,8 @@ export default async function GlobalPage({ searchParams }: PageProps) {
   const requestedIndicator = allValues(params.indicator)[0];
   const requestedDomain = allValues(params.domain)[0];
   const requestedScoreDomain = allValues(params.score_domain)[0] ?? "Overall";
+  const requestedLeaderDomain =
+    allValues(params.leader_domain)[0] ?? "Overall";
   const mode: SeriesMode =
     allValues(params.mode)[0] === "scores" ? "scores" : "actual";
 
@@ -140,10 +145,13 @@ export default async function GlobalPage({ searchParams }: PageProps) {
       : (countries[0]?.code ?? DEFAULT_COUNTRY);
   const focusName =
     countries.find((c) => c.code === focusCode)?.name ?? focusCode;
-  const compareParam = requestedCompare.filter((code) =>
-    countryCodes.has(code),
+  const validCompare = requestedCompare.filter(
+    (code) => countryCodes.has(code) && code !== focusCode,
   );
-  const compareCodes = [...new Set([focusCode, ...compareParam])];
+  // Comparisons (map, trends, history) support up to five countries at once:
+  // the focus country plus up to four more, in request order.
+  const compareParam = [...new Set(validCompare)].slice(0, 4);
+  const compareCodes = [focusCode, ...compareParam];
 
   const mappedIndicators = indicators.filter((indicator) => indicator.external_code);
   const domainIndicators = validDomain
@@ -210,6 +218,43 @@ export default async function GlobalPage({ searchParams }: PageProps) {
     .forEach((c, index) => rankByCode.set(c.country_code, index + 1));
   const focusRank = rankByCode.get(focusCode) ?? null;
 
+  const leaderDomain =
+    requestedLeaderDomain === "Overall" ||
+    domainNames.includes(requestedLeaderDomain)
+      ? requestedLeaderDomain
+      : "Overall";
+  const leaderValue = (country: CountryScores): string | null =>
+    leaderDomain === "Overall"
+      ? country.overall_score
+      : domainScore(country, leaderDomain);
+  const leaderWithRank: LeaderEntry[] = (scores?.countries ?? [])
+    .filter((country) => leaderValue(country) !== null)
+    .map((country) => ({
+      name: country.country_name,
+      code: country.country_code,
+      score: Number(leaderValue(country)),
+      coverage: Number(country.weighted_coverage),
+    }))
+    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
+    .map((entry, index) => ({ ...entry, rank: index + 1 }));
+  const leaderTotal = leaderWithRank.length;
+  const topEntries = leaderWithRank.slice(0, 10);
+  const bottomEntries = leaderWithRank
+    .slice(10)
+    .slice(-10)
+    .sort((a, b) => a.score - b.score);
+
+  const historyCoverageNote = (scoreHistory?.countries ?? [])
+    .map((country) => {
+      const present = country.points
+        .filter((point) => point.score !== null)
+        .map((point) => point.year);
+      return present.length
+        ? `${country.country_name}: ${present[0]}–${present[present.length - 1]} (${present.length} of ${toYear - fromYear + 1} years)`
+        : `${country.country_name}: no score`;
+    })
+    .join(" · ");
+
   const mapValues: Record<string, number> = {};
   const summaries: Record<string, CountryMapSummary> = {};
   for (const country of scores?.countries ?? []) {
@@ -273,6 +318,7 @@ export default async function GlobalPage({ searchParams }: PageProps) {
       from_year: String(fromYear),
       to_year: String(toYear),
       score_domain: scoreDomain,
+      leader_domain: leaderDomain,
     };
     for (const [key, value] of Object.entries({ ...state, ...overrides })) {
       if (value) search.set(key, value);
@@ -303,7 +349,8 @@ export default async function GlobalPage({ searchParams }: PageProps) {
           country on the map to focus it, Shift+click to compare several
           countries side-by-side, and switch between actual values and
           performance scores below. Every value keeps its source and year;
-          missing years stay missing.
+          missing years stay missing. The global performance table, domain
+          leader charts, and 20-year historical comparison follow below.
         </p>
       </section>
 
@@ -465,7 +512,8 @@ export default async function GlobalPage({ searchParams }: PageProps) {
               Annual data only. The map and score table use the snapshot year;
               trend charts use the history range (maximum 20 years, as
               available). Survey-based indicators are not published every
-              year — gaps are shown, never filled.
+              year — gaps are shown, never filled. Comparisons include the
+              focus country plus up to four more (five at most).
             </p>
           </form>
 
@@ -618,6 +666,195 @@ export default async function GlobalPage({ searchParams }: PageProps) {
             </div>
           </div>
 
+          <section className="content-card" aria-labelledby="scores-heading">
+            <div className="section-heading comparison-heading">
+              <div>
+                <span className="eyebrow">Global rankings</span>
+                <h2 id="scores-heading">Global country performance · {year}</h2>
+                <p>
+                  Every scored country across all 14 domains. Switch between
+                  scores and rankings, click a column header to sort by
+                  overall or any domain, and search or filter by weighted
+                  coverage. Header shows each domain’s weight. “—” means no
+                  directional KPI with data for that country and year.
+                </p>
+              </div>
+              <span className="record-count">
+                {scores?.countries.length ?? 0} countries
+              </span>
+            </div>
+            {scores?.countries.length ? (
+              <GlobalScoreTable
+                countries={scores.countries}
+                domainNames={domainNames}
+                weights={weights}
+                year={year}
+                focusCode={focusCode}
+                compareCodes={compareCodes}
+              />
+            ) : (
+              <p className="empty-state">
+                No scores are available for {year}. Try an earlier year.
+              </p>
+            )}
+            <details className="methodology">
+              <summary>How scores are calculated</summary>
+              <p>
+                {scores?.methodology ??
+                  "Domain scores min-max normalise each directional indicator across countries in the selected year (0-10, inverted when lower is better), average the available indicators per domain, and combine domains with the weights shown in the table header. Neutral indicators never contribute."}
+              </p>
+              <p>
+                Underlying observations are World Bank series stored unchanged
+                with source provenance (2005–2024 in this deployment). Scores
+                compare countries within a single year only; they are not
+                absolute development measures, and low-coverage countries
+                should be read together with their coverage percentage.
+              </p>
+            </details>
+          </section>
+
+          <section className="content-card" aria-labelledby="leader-heading">
+            <div className="section-heading">
+              <div>
+                <span className="eyebrow">Domain comparisons</span>
+                <h2 id="leader-heading">
+                  Top 10 &amp; bottom 10 ·{" "}
+                  {leaderDomain === "Overall" ? "Overall" : leaderDomain} ·{" "}
+                  {year}
+                </h2>
+                <p>
+                  Highest- and lowest-scoring countries on a consistent 0–10
+                  scale. Teal bars are top performers, rose bars are bottom
+                  performers; hover for score, rank, and weighted coverage.
+                  Countries without a{" "}
+                  {leaderDomain === "Overall" ? "overall" : leaderDomain} score
+                  in {year} are excluded, not estimated.
+                </p>
+              </div>
+            </div>
+            <nav className="domain-chips" aria-label="Leader domain">
+              <Link
+                href={hrefWith({ leader_domain: "Overall" })}
+                className={
+                  leaderDomain === "Overall"
+                    ? "domain-chip is-active"
+                    : "domain-chip"
+                }
+              >
+                Overall
+              </Link>
+              {domainNames.map((domain) => (
+                <Link
+                  key={domain}
+                  href={hrefWith({ leader_domain: domain })}
+                  className={
+                    leaderDomain === domain
+                      ? "domain-chip is-active"
+                      : "domain-chip"
+                  }
+                >
+                  {domain}
+                </Link>
+              ))}
+            </nav>
+            {leaderTotal > 0 ? (
+              <>
+                <TopBottomChart
+                  topEntries={topEntries}
+                  bottomEntries={bottomEntries}
+                  domainLabel={
+                    leaderDomain === "Overall"
+                      ? "Overall score"
+                      : `${leaderDomain} score`
+                  }
+                  year={year}
+                  selectedCode={focusCode}
+                  totalScored={leaderTotal}
+                />
+                <p className="missing-note">
+                  Based on {leaderTotal} scored countries in {year}; ranks are
+                  within this domain and year only. The outlined country is
+                  the focus country when it appears.
+                </p>
+              </>
+            ) : (
+              <p className="empty-state">
+                No {leaderDomain} scores are available for {year}. Try another
+                domain or year.
+              </p>
+            )}
+          </section>
+
+          <section className="content-card" aria-labelledby="history-heading">
+            <div className="section-heading">
+              <div>
+                <span className="eyebrow">
+                  Performance score trend · {fromYear}–{toYear}
+                </span>
+                <h2 id="history-heading">
+                  {scoreDomain === "Overall"
+                    ? "Overall composite score"
+                    : `${scoreDomain} score`}{" "}
+                  over time
+                </h2>
+                <p>
+                  Each year is scored against that year’s country set using
+                  the same published methodology and weights (see below), so
+                  trends show relative position over time. Gaps mean no score
+                  was calculable that year. Up to five countries can be compared at
+                  once — use the focus and compare selectors above.
+                </p>
+              </div>
+            </div>
+            <nav className="domain-chips" aria-label="Score trend domain">
+              <Link
+                href={hrefWith({ score_domain: "Overall" })}
+                className={
+                  scoreDomain === "Overall"
+                    ? "domain-chip is-active"
+                    : "domain-chip"
+                }
+              >
+                Overall
+              </Link>
+              {domainNames.map((domain) => (
+                <Link
+                  key={domain}
+                  href={hrefWith({ score_domain: domain })}
+                  className={
+                    scoreDomain === domain
+                      ? "domain-chip is-active"
+                      : "domain-chip"
+                  }
+                >
+                  {domain}
+                </Link>
+              ))}
+            </nav>
+            {scoreHistory &&
+            scoreHistory.countries.some((c) =>
+              c.points.some((p) => p.score !== null),
+            ) ? (
+              <>
+                <ScoreHistoryChart
+                  countries={scoreHistory.countries}
+                  domainLabel={
+                    scoreDomain === "Overall"
+                      ? "Overall composite"
+                      : scoreDomain
+                  }
+                />
+                <p className="missing-note">{historyCoverageNote}</p>
+              </>
+            ) : (
+              <p className="empty-state">
+                No {scoreDomain} scores are calculable for the selected
+                countries in {fromYear}–{toYear}. Try another domain or a
+                wider range.
+              </p>
+            )}
+          </section>
+
           <section className="content-card" aria-labelledby="series-heading">
             <div className="section-heading">
               <div>
@@ -686,172 +923,6 @@ export default async function GlobalPage({ searchParams }: PageProps) {
             )}
           </section>
 
-          <section className="content-card" aria-labelledby="history-heading">
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow">
-                  Performance score trend · {fromYear}–{toYear}
-                </span>
-                <h2 id="history-heading">
-                  {scoreDomain === "Overall"
-                    ? "Overall composite score"
-                    : `${scoreDomain} score`}{" "}
-                  over time
-                </h2>
-                <p>
-                  Each year is scored against that year’s country set using
-                  the same published methodology and weights (see below), so
-                  trends show relative position over time. Gaps mean no score
-                  was calculable that year.
-                </p>
-              </div>
-            </div>
-            <nav className="domain-chips" aria-label="Score trend domain">
-              <Link
-                href={hrefWith({ score_domain: "Overall" })}
-                className={
-                  scoreDomain === "Overall"
-                    ? "domain-chip is-active"
-                    : "domain-chip"
-                }
-              >
-                Overall
-              </Link>
-              {domainNames.map((domain) => (
-                <Link
-                  key={domain}
-                  href={hrefWith({ score_domain: domain })}
-                  className={
-                    scoreDomain === domain
-                      ? "domain-chip is-active"
-                      : "domain-chip"
-                  }
-                >
-                  {domain}
-                </Link>
-              ))}
-            </nav>
-            {scoreHistory &&
-            scoreHistory.countries.some((c) =>
-              c.points.some((p) => p.score !== null),
-            ) ? (
-              <ScoreHistoryChart
-                countries={scoreHistory.countries}
-                domainLabel={
-                  scoreDomain === "Overall"
-                    ? "Overall composite"
-                    : scoreDomain
-                }
-              />
-            ) : (
-              <p className="empty-state">
-                No {scoreDomain} scores are calculable for the selected
-                countries in {fromYear}–{toYear}. Try another domain or a
-                wider range.
-              </p>
-            )}
-          </section>
-
-          <section className="content-card" aria-labelledby="scores-heading">
-            <div className="section-heading comparison-heading">
-              <div>
-                <span className="eyebrow">Comparative table</span>
-                <h2 id="scores-heading">Domain score table · {year}</h2>
-                <p>
-                  One row per scored country, ranked by overall score. Header
-                  shows each domain’s weight in the overall score. “—” means
-                  no directional KPI with data for that country and year.
-                </p>
-              </div>
-              <span className="record-count">
-                {scores?.countries.length ?? 0} countries
-              </span>
-            </div>
-            {scores?.countries.length ? (
-              <div
-                className="table-scroll score-table-wrap"
-                role="region"
-                aria-label={`Domain scores for ${year}`}
-                tabIndex={0}
-              >
-                <table className="score-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Country</th>
-                      {domainNames.map((domain) => (
-                        <th scope="col" key={domain}>
-                          {domain}
-                          <span className="weight-note">
-                            {weights[domain] ? `${weights[domain]}% weight` : ""}
-                          </span>
-                        </th>
-                      ))}
-                      <th scope="col">
-                        Overall
-                        <span className="weight-note">100% weight</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {scores.countries.map((country) => (
-                      <tr
-                        key={country.country_code}
-                        className={
-                          country.country_code === focusCode ||
-                          compareParam.includes(country.country_code)
-                            ? "selected-row"
-                            : undefined
-                        }
-                      >
-                        <th scope="row">
-                          {country.country_name}{" "}
-                          <span className="table-unit">
-                            {country.country_code}
-                          </span>
-                          {country.country_code === focusCode && (
-                            <span className="table-unit"> · focus</span>
-                          )}
-                        </th>
-                        {domainNames.map((domain) => (
-                          <td key={domain}>
-                            {formatScore(domainScore(country, domain))}
-                          </td>
-                        ))}
-                        <td className="overall-cell">
-                          <strong>
-                            {formatScore(country.overall_score)}
-                          </strong>
-                          <span className="table-unit">
-                            {" "}
-                            (#{rankByCode.get(country.country_code) ?? "—"},{" "}
-                            {formatScore(country.weighted_coverage)}% cov.)
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="empty-state">
-                No scores are available for {year}. Try an earlier year.
-              </p>
-            )}
-            <details className="methodology">
-              <summary>How scores are calculated</summary>
-              <p>
-                {scores?.methodology ??
-                  "Domain scores min-max normalise each directional indicator across countries in the selected year (0-10, inverted when lower is better), average the available indicators per domain, and combine domains with the weights shown in the table header. Neutral indicators never contribute."}
-              </p>
-              <p>
-                Underlying observations are World Bank series stored unchanged
-                with source provenance (2005–2024 in this deployment). Scores
-                compare countries within a single year only; they are not
-                absolute development measures, and low-coverage countries
-                should be read together with their coverage percentage.
-              </p>
-            </details>
-          </section>
         </div>
       </div>
 

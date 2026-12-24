@@ -1057,3 +1057,145 @@ table.score-table {
     font-size: 11px;
   }
 }
+
+/* Landing page: global performance table + domain leader charts */
+button.mode-tab {
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+.perf-table-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 4px 0 10px;
+}
+
+.perf-search input[type="search"] {
+  min-width: 250px;
+  padding: 8px 10px;
+  border: 1px solid #b8c6d9;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e2b3a;
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.perf-filter span {
+  display: block;
+  margin-bottom: 4px;
+  color: #536378;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.perf-filter select {
+  padding: 8px 10px;
+  border: 1px solid #b8c6d9;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e2b3a;
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.table-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sort-button {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: right;
+  cursor: pointer;
+}
+
+.sort-button:hover {
+  color: #1d4e89;
+  text-decoration: underline;
+}
+
+.country-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.country-link:hover {
+  color: #1d4e89;
+  text-decoration: underline;
+}
+
+table.score-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.score-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.score-table th:first-child,
+.score-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 190px;
+  background: #ffffff;
+  box-shadow: 1px 0 0 #dbe4ee;
+}
+
+.score-table thead th:first-child {
+  z-index: 4;
+  background: #f4f7fb;
+}
+
+.score-table .selected-row th:first-child {
+  background: #fff8f3;
+}
+
+.leader-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.leader-panel h3 {
+  margin: 0 0 2px;
+  color: #14425d;
+  font-size: 13px;
+}
+
+.leader-chart {
+  width: 100%;
+  height: 300px;
+}
+
+@media (max-width: 900px) {
+  .leader-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .table-count {
+    margin-left: 0;
+  }
+}
