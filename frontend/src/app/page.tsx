@@ -25,6 +25,12 @@ type PageProps = {
   searchParams: PageSearchParams;
 };
 
+export const metadata = {
+  title: "DeshLens | Infant Mortality Rate",
+  description:
+    "Explore sourced Infant Mortality Rate observations for Indian states and union territories.",
+};
+
 const DEFAULT_GEOGRAPHY = "Maharashtra";
 const FALLBACK_YEAR = 2024;
 
@@ -394,16 +400,17 @@ export default async function Home({ searchParams }: PageProps) {
 
   return (
     <main className="site-shell">
-      <SiteHeader active="subnational" />
+      <SiteHeader active="subnational" topic="Population health" />
       <section className="page-intro">
-        <p className="eyebrow">National comparison · States &amp; UTs only</p>
+        <p className="eyebrow">Healthcare · vital statistics</p>
         <h1>Infant mortality across India</h1>
         <p>
-          Annual Infant Mortality Rate for Indian States and Union
-          Territories only. Click a State/UT on the map to focus it,
+          Explore reported infant mortality, compare available state and union
+          territory observations, and follow each figure back to its source.
+          National comparisons here cover States and Union Territories only
+          at annual granularity — click a State/UT on the map to focus it,
           Shift+click to compare several side-by-side, and switch between
-          actual values and performance scores. Rankings are calculated
-          among States/UTs only.
+          actual values and performance scores.
         </p>
       </section>
 
@@ -411,7 +418,7 @@ export default async function Home({ searchParams }: PageProps) {
         <div className="filter-heading">
           <div>
             <span className="eyebrow">Analysis parameters</span>
-            <h2>Choose States/UTs and year</h2>
+            <h2>Choose a state and period</h2>
           </div>
           <button type="submit" className="apply-button">
             Update analysis
@@ -686,10 +693,9 @@ export default async function Home({ searchParams }: PageProps) {
 
       <footer className="page-footer">
         <p>
-          National comparisons cover States and Union Territories only, at
-          annual granularity. Source observations are presented with their
-          year, quality status, and provenance; values are not adjusted,
-          interpolated, or scored opaquely.
+          Source observations are presented with their year, quality status,
+          and provenance. Values are not adjusted or scored opaquely, and
+          national comparisons cover States and Union Territories only.
         </p>
       </footer>
     </main>

@@ -27,6 +27,12 @@ type PageProps = {
   searchParams: PageSearchParams;
 };
 
+export const metadata = {
+  title: "DeshLens | Global Comparison",
+  description:
+    "Compare countries across 14 development domains with annual World Bank indicators, 2005-2024.",
+};
+
 const YEARS = Array.from({ length: 20 }, (_, index) => 2024 - index);
 const YEARS_ASC = [...YEARS].reverse();
 const DEFAULT_YEAR = 2024;

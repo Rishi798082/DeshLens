@@ -8,7 +8,13 @@ const TABS: { key: HeaderView; label: string; href: string }[] = [
   { key: "subnational", label: "Sub-National", href: "/" },
 ];
 
-export default function SiteHeader({ active }: { active: HeaderView }) {
+export default function SiteHeader({
+  active,
+  topic = "Countries · States · Indicators",
+}: {
+  active: HeaderView;
+  topic?: string;
+}) {
   return (
     <header className="site-header">
       <Link href="/" className="brand" aria-label="DeshLens home">
@@ -34,7 +40,7 @@ export default function SiteHeader({ active }: { active: HeaderView }) {
           </Link>
         ))}
       </nav>
-      <span className="header-topic">Countries · States · Indicators</span>
+      <span className="header-topic">{topic}</span>
     </header>
   );
 }
