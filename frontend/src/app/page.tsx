@@ -40,12 +40,6 @@ type PageProps = {
   searchParams: PageSearchParams;
 };
 
-export const metadata = {
-  title: "DeshLens | Infant Mortality Rate",
-  description:
-    "Explore sourced Infant Mortality Rate observations for Indian states and union territories.",
-};
-
 const DEFAULT_GEOGRAPHY = "Maharashtra";
 const FALLBACK_YEAR = 2024;
 
@@ -79,6 +73,18 @@ function yearPeriod(year: number): ImrPeriod {
   };
 }
 
+function periodLabel(period: ImrPeriod): string {
+  return `${period.period_start} to ${period.period_end} · ${period.time_granularity}`;
+}
+
+function periodFromObservation(observation: ImrObservation): ImrPeriod {
+  return {
+    period_start: observation.period_start,
+    period_end: observation.period_end,
+    time_granularity: observation.time_granularity,
+  };
+}
+
 function formatValue(value: string | null): string {
   if (value === null) return "Not reported";
   const number = Number(value);
@@ -96,7 +102,7 @@ function directionLabel(direction: string): string {
 function formatError(error: unknown): string {
   if (error instanceof AnalyticsApiError) {
     return error.status === 422
-      ? `Invalid year or query: ${error.message}`
+      ? `Invalid period or query: ${error.message}`
       : error.message;
   }
   return "The analytics request could not be completed. Please try again.";
@@ -107,10 +113,10 @@ function hasApiStatus(error: unknown, status: number): boolean {
 }
 
 function FieldError({ error }: { error: string }) {
-  const isValidationError = error.startsWith("Invalid year or query:");
+  const isValidationError = error.startsWith("Invalid period or query:");
   return (
     <div className="notice notice-error" role="alert">
-      <strong>{isValidationError ? "Invalid year or query" : "Analytics unavailable"}</strong>
+      <strong>{isValidationError ? "Invalid period or query" : "Analytics unavailable"}</strong>
       <p>
         {isValidationError
           ? error.slice("Invalid year or query: ".length)
@@ -122,23 +128,23 @@ function FieldError({ error }: { error: string }) {
 
 function PrimaryReading({
   observations,
-  year,
+  period,
   geography,
   error,
 }: {
   observations: ImrObservation[] | null;
-  year: number;
+  period: ImrPeriod;
   geography: string;
   error: string | null;
 }) {
   return (
     <section className="reading-card" aria-labelledby="reading-heading">
       <div className="reading-topline">
-        <span className="eyebrow">Selected State/UT</span>
-        <span className="period-chip">YEAR {year}</span>
+        <span className="eyebrow">Selected state</span>
+        <span className="period-chip">{period.time_granularity}</span>
       </div>
       <h2 id="reading-heading">{geography}</h2>
-      <p className="period-copy">Annual observation · {year}</p>
+      <p className="period-copy">{periodLabel(period)}</p>
       {error ? (
         <FieldError error={error} />
       ) : observations?.length ? (
@@ -164,10 +170,7 @@ function PrimaryReading({
           ))}
         </div>
       ) : (
-        <p className="empty-state">
-          No observations available for this State/UT in {year}. Missing years
-          are shown as missing — never filled.
-        </p>
+        <p className="empty-state">No observations available for this period.</p>
       )}
       <p className="direction-note">
         Lower IMR indicates fewer infant deaths per 1,000 live births.
@@ -190,7 +193,7 @@ function EvidenceList({ observations }: { observations: ImrObservation[] }) {
             <p>
               Release: {observation.source_release_version ?? "Not specified"}
             </p>
-            <p>Period: {observation.period_start} to {observation.period_end} · YEAR</p>
+            <p>Period: {periodLabel(periodFromObservation(observation))}</p>
             <p>Quality: {observation.quality_status}</p>
           </div>
           {observation.source_url ? (
@@ -214,11 +217,9 @@ function EvidenceList({ observations }: { observations: ImrObservation[] }) {
 function StatisticsPanel({
   statistics,
   error,
-  year,
 }: {
   statistics: ImrStatistics | null;
   error: string | null;
-  year: number;
 }) {
   if (error) return <FieldError error={error} />;
   if (!statistics) {
@@ -236,9 +237,9 @@ function StatisticsPanel({
   return (
     <>
       <p className="section-caption">
-        Across all IMR observation records returned by the API for the annual
-        period {year}; this is descriptive context only — States/UTs rankings
-        below are calculated among States/UTs only.
+        Across all observation records returned by the API for{" "}
+        {periodLabel(statistics.period)};
+        this is not a national-only statistic.
       </p>
       <dl className="stat-grid">
         {items.map(([label, value]) => (
@@ -268,6 +269,21 @@ export default async function Home({ searchParams }: PageProps) {
   const selectedYear = availableYears.includes(requestedYear)
     ? requestedYear
     : availableYears[0];
+  if (requestedYearRaw !== undefined && !availableYears.includes(requestedYear)) {
+    return (
+      <main className="site-shell">
+        <SiteHeader />
+        <section className="page-intro">
+          <p className="eyebrow">Healthcare · vital statistics</p>
+          <h1>Infant mortality across India</h1>
+        </section>
+        <div className="notice notice-error" role="alert">
+          <strong>Invalid period or query</strong>
+          <p>Choose a supported year.</p>
+        </div>
+      </main>
+    );
+  }
   const period = yearPeriod(selectedYear);
   const trendFromYear = Math.min(...availableYears);
   const trendToYear = Math.max(...availableYears);
@@ -542,17 +558,13 @@ export default async function Home({ searchParams }: PageProps) {
 
   return (
     <main className="site-shell">
-      <SiteHeader active="subnational" topic="Population health" />
+      <SiteHeader />
       <section className="page-intro">
         <p className="eyebrow">Healthcare · vital statistics</p>
         <h1>Infant mortality across India</h1>
         <p>
           Explore reported infant mortality, compare available state and union
           territory observations, and follow each figure back to its source.
-          National comparisons here cover States and Union Territories only
-          at annual granularity — click a State/UT on the map to focus it,
-          Shift+click to compare several side-by-side, and switch between
-          actual values and performance scores.
         </p>
       </section>
 
@@ -573,7 +585,7 @@ export default async function Home({ searchParams }: PageProps) {
         )}
         <div className="filter-fields">
           <label>
-            <span>Focus State/UT</span>
+            <span>State or union territory</span>
             <select name="geography" defaultValue={geography}>
               {stateOptions.map((name) => (
                 <option key={name} value={name}>
@@ -583,7 +595,7 @@ export default async function Home({ searchParams }: PageProps) {
             </select>
           </label>
           <label>
-            <span>Year (annual only)</span>
+            <span>Year</span>
             <select name="year" defaultValue={String(selectedYear)}>
               {availableYears.map((optionYear) => (
                 <option key={optionYear} value={optionYear}>
@@ -636,17 +648,15 @@ export default async function Home({ searchParams }: PageProps) {
           </label>
         </div>
         <p className="filter-footnote">
-          Annual observations only — calendar YEAR, Indian FISCAL_YEAR
-          (April–March), or a labelled multi-year survey span (e.g. NFHS-5
-          2019–21). District and city comparisons are not part of this
-          platform. Missing years are shown as gaps, never filled.
+          Period dates and granularity are matched exactly. YEAR and MULTI_YEAR
+          observations are kept separate.
         </p>
       </form>
 
       <div className="primary-grid">
         <PrimaryReading
           observations={selectedObservations}
-          year={selectedYear}
+          period={period}
           geography={geography}
           error={selectedError}
         />
@@ -662,8 +672,7 @@ export default async function Home({ searchParams }: PageProps) {
           ) : (
             <p className="empty-state">
               No provenance is available because there are no observations for
-              this State/UT in {selectedYear}. Run the SRS ingestion pipeline
-              locally to populate State/UT rows.
+              this period.
             </p>
           )}
         </section>
@@ -715,16 +724,16 @@ export default async function Home({ searchParams }: PageProps) {
       <section className="content-card" aria-labelledby="comparison-heading">
         <div className="section-heading comparison-heading">
           <div>
-            <span className="eyebrow">State/UT comparison</span>
-            <h2 id="comparison-heading">Available observations · {selectedYear}</h2>
+            <span className="eyebrow">State and UT comparison</span>
+            <h2 id="comparison-heading">Available observations</h2>
             <p>
-              Annual IMR only. {mode === "scores" ? "Bars show normalised scores." : "Bars show actual reported IMR."}{" "}
-              No ranking is applied to the chart order; the table below ranks
-              States/UTs by actual IMR (lowest first).
+              {mode === "scores"
+                ? `${periodLabel(period)} · lower IMR is better. Bars show normalised scores.`
+                : `${periodLabel(period)} · lower IMR is better. Values are shown as reported; no ranking or score is applied.`}
             </p>
           </div>
           <span className="record-count">
-            {primaryByState.size} States/UTs
+            {chartObservations.length} records
           </span>
         </div>
         {listError ? (
@@ -732,8 +741,9 @@ export default async function Home({ searchParams }: PageProps) {
         ) : chartObservations.length ? (
           <>
             <p className="chart-description" id="chart-context">
-              Infant Mortality Rate by State/UT for {selectedYear}. Null
-              values remain in the table without a bar.
+              Infant Mortality Rate by state or union territory for the selected
+              period. Higher bars indicate higher reported rates; null values
+              remain in the table without a bar.
             </p>
             <ImrChart
               observations={chartObservations}
@@ -747,7 +757,8 @@ export default async function Home({ searchParams }: PageProps) {
             >
               <table>
                 <caption className="visually-hidden">
-                  State and UT Infant Mortality Rate observations for {selectedYear}, ranked by actual IMR
+                  Available state and union territory Infant Mortality Rate
+                  observations for {periodLabel(period)}
                 </caption>
                 <thead>
                   <tr>
@@ -812,11 +823,7 @@ export default async function Home({ searchParams }: PageProps) {
           </>
         ) : (
           <p className="empty-state">
-            No State/UT observations are available for {selectedYear} in this
-            deployment. Ingest the SRS report locally (
-            <code>python -m pipelines.srs_imr.run_ingest --persist</code>) to
-            populate this view — missing data is shown as missing, never
-            fabricated.
+            No observations available for this period.
           </p>
         )}
       </section>
@@ -999,20 +1006,15 @@ export default async function Home({ searchParams }: PageProps) {
       <section className="content-card stats-card" aria-labelledby="stats-heading">
         <div className="section-heading">
           <span className="eyebrow">Descriptive context</span>
-          <h2 id="stats-heading">Across available records · {selectedYear}</h2>
+          <h2 id="stats-heading">Across available records</h2>
         </div>
-        <StatisticsPanel
-          statistics={statistics}
-          error={statisticsError}
-          year={selectedYear}
-        />
+        <StatisticsPanel statistics={statistics} error={statisticsError} />
       </section>
 
       <footer className="page-footer">
         <p>
-          Source observations are presented with their year, quality status,
-          and provenance. Values are not adjusted or scored opaquely, and
-          national comparisons cover States and Union Territories only.
+          Source observations are presented with their period, granularity,
+          quality status, and provenance. Values are not adjusted or scored.
         </p>
       </footer>
     </main>

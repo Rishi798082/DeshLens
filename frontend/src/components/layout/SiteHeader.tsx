@@ -8,12 +8,20 @@ const TABS: { key: HeaderView; label: string; href: string }[] = [
   { key: "subnational", label: "Sub-National", href: "/" },
 ];
 
+/**
+ * Site header reconciled with main (origin/main page.tsx SiteHeader):
+ * brand block and topic come from main verbatim. View tabs are an
+ * additive Phase-1 navigation aid, rendered only when showTabs is set
+ * (the /global page); the national page uses main's exact header.
+ */
 export default function SiteHeader({
   active,
-  topic = "Countries · States · Indicators",
+  topic = "Population health",
+  showTabs = false,
 }: {
-  active: HeaderView;
+  active?: HeaderView;
   topic?: string;
+  showTabs?: boolean;
 }) {
   return (
     <header className="site-header">
@@ -26,20 +34,22 @@ export default function SiteHeader({
           <small>Governance Intelligence</small>
         </span>
       </Link>
-      <nav className="view-tabs" aria-label="DeshLens views">
-        {TABS.map((tab) => (
-          <Link
-            key={tab.key}
-            href={tab.href}
-            className={
-              tab.key === active ? "view-tab is-active" : "view-tab"
-            }
-            aria-current={tab.key === active ? "page" : undefined}
-          >
-            {tab.label}
-          </Link>
-        ))}
-      </nav>
+      {showTabs && (
+        <nav className="view-tabs" aria-label="DeshLens views">
+          {TABS.map((tab) => (
+            <Link
+              key={tab.key}
+              href={tab.href}
+              className={
+                tab.key === active ? "view-tab is-active" : "view-tab"
+              }
+              aria-current={tab.key === active ? "page" : undefined}
+            >
+              {tab.label}
+            </Link>
+          ))}
+        </nav>
+      )}
       <span className="header-topic">{topic}</span>
     </header>
   );

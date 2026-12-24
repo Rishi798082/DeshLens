@@ -288,7 +288,11 @@ export default async function GlobalPage({ searchParams }: PageProps) {
 
   return (
     <main className="site-shell">
-      <SiteHeader active={validDomain ? "domain" : "global"} />
+      <SiteHeader
+        active={validDomain ? "domain" : "global"}
+        topic="Countries · States · Indicators"
+        showTabs
+      />
 
       <section className="page-intro">
         <p className="eyebrow">Global development intelligence</p>
