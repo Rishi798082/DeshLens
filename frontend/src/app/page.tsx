@@ -2,6 +2,21 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import IndiaMapLazy from "@/components/national/IndiaMapLazy";
 import NationalTrendChart from "@/components/national/NationalTrendChart";
 import ImrChart from "@/components/analytics/ImrChart";
+import NationalSeriesChart from "@/components/national/NationalSeriesChart";
+import ScoreHistoryChart from "@/components/global/ScoreHistoryChart";
+import type { IndiaMapScoreExtra } from "@/components/national/IndiaMap";
+import {
+  getNationalScoreHistory,
+  getNationalScores,
+  getNationalSeries,
+  listNationalIndicators,
+  NationalApiError,
+} from "@/lib/api/national";
+import type {
+  NationalIndicatorInfo,
+  NationalSeriesPoint,
+} from "@/lib/api/national";
+import type { CountryScoreHistory } from "@/lib/api/global";
 import {
   AnalyticsApiError,
   compareImrGeographies,
@@ -70,6 +85,12 @@ function formatValue(value: string | null): string {
   return Number.isFinite(number)
     ? new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(number)
     : value;
+}
+
+function directionLabel(direction: string): string {
+  if (direction === "LOWER_IS_BETTER") return "lower is better";
+  if (direction === "HIGHER_IS_BETTER") return "higher is better";
+  return "descriptive indicator (no better/worse direction)";
 }
 
 function formatError(error: unknown): string {
@@ -320,6 +341,125 @@ export default async function Home({ searchParams }: PageProps) {
       : null;
   const provenance = selectedObservations ?? [];
 
+  // --- Generic KPI explorer (States/UTs only, annual, max 20-year window) ---
+  const requestedDomain = firstValue(params.domain);
+  const requestedMetric = firstValue(params.metric);
+  const indicatorsResult = (
+    await Promise.allSettled([listNationalIndicators()])
+  )[0];
+  const allIndicators: NationalIndicatorInfo[] =
+    indicatorsResult.status === "fulfilled" ? indicatorsResult.value : [];
+  const availableByDomain = new Map<string, NationalIndicatorInfo[]>();
+  for (const info of allIndicators.filter((entry) => entry.has_data)) {
+    const list = availableByDomain.get(info.domain_name) ?? [];
+    list.push(info);
+    availableByDomain.set(info.domain_name, list);
+  }
+  const explorerDomain =
+    requestedDomain && availableByDomain.has(requestedDomain)
+      ? requestedDomain
+      : "Healthcare";
+  const domainMetrics = availableByDomain.get(explorerDomain) ?? [];
+  const explorerMetricInfo =
+    domainMetrics.find((entry) => entry.name === requestedMetric) ??
+    domainMetrics.find((entry) => entry.name === "Infant Mortality Rate") ??
+    domainMetrics[0];
+  const explorerFromYear = 2005;
+  const explorerToYear = 2024;
+
+  const [kpiSeriesResult, nationalScoresResult] = await Promise.allSettled([
+    explorerMetricInfo
+      ? getNationalSeries({
+          domain: explorerDomain,
+          metric: explorerMetricInfo.name,
+          fromYear: explorerFromYear,
+          toYear: explorerToYear,
+        })
+      : Promise.reject(new NationalApiError("No KPI is available yet.", 0)),
+    getNationalScores({ year: selectedYear }),
+  ]);
+  const kpiSeries =
+    kpiSeriesResult.status === "fulfilled" ? kpiSeriesResult.value : null;
+  const kpiError =
+    kpiSeriesResult.status === "rejected"
+      ? kpiSeriesResult.reason instanceof Error
+        ? kpiSeriesResult.reason.message
+        : "KPI series could not be loaded."
+      : null;
+  const nationalScores =
+    nationalScoresResult.status === "fulfilled"
+      ? nationalScoresResult.value
+      : null;
+
+  // Richer map tooltips: overall + domain scores, rank, latest reporting year.
+  const tooltipExtras: Record<string, IndiaMapScoreExtra> = {};
+  if (nationalScores) {
+    nationalScores.states.forEach((state, index) => {
+      tooltipExtras[state.state_name] = {
+        overall:
+          state.overall_score === null ? null : Number(state.overall_score),
+        domains: state.domain_scores
+          .filter((entry) => entry.score !== null)
+          .map((entry) => ({
+            name: entry.domain_name,
+            score: Number(entry.score),
+          })),
+        latestYear: state.latest_year,
+        rank: state.overall_score === null ? null : index + 1,
+        coverage: Number(state.weighted_coverage),
+      };
+    });
+  }
+
+  let explorerScoreHistory: CountryScoreHistory[] = [];
+  if (mode === "scores" && explorerMetricInfo) {
+    const historyResult = (
+      await Promise.allSettled([
+        getNationalScoreHistory({
+          domain: explorerDomain,
+          states: compareNames,
+          fromYear: explorerFromYear,
+          toYear: explorerToYear,
+        }),
+      ])
+    )[0];
+    if (historyResult.status === "fulfilled") {
+      explorerScoreHistory = historyResult.value.states.map((state) => ({
+        country_code: state.state_name,
+        country_name: state.state_name,
+        points: state.points.map((point) => ({
+          year: point.year,
+          score: point.score,
+          coverage: point.coverage,
+        })),
+      }));
+    }
+  }
+
+  const latestByState = new Map<string, NationalSeriesPoint>();
+  for (const point of kpiSeries?.points ?? []) {
+    const existing = latestByState.get(point.state_name);
+    if (!existing || point.year > existing.year) {
+      latestByState.set(point.state_name, point);
+    }
+  }
+  const explorerDirection = explorerMetricInfo?.direction ?? "NEUTRAL";
+  const rankedLatest = [...latestByState.values()].sort((a, b) => {
+    const cmp =
+      explorerDirection === "LOWER_IS_BETTER"
+        ? Number(a.value) - Number(b.value)
+        : Number(b.value) - Number(a.value);
+    return cmp || a.state_name.localeCompare(b.state_name);
+  });
+  const explorerSources = [
+    ...new Map(
+      (kpiSeries?.points ?? []).map((point) => [
+        point.source_release ?? point.source_title ?? "source",
+        point,
+      ]),
+    ).values(),
+  ];
+
   // One primary record per State/UT (first source), then actual-value ranking
   // and direction-aware scores (lower IMR is better) among States/UTs only.
   const primaryByState = new Map<string, ImrObservation>();
@@ -390,6 +530,8 @@ export default async function Home({ searchParams }: PageProps) {
       year: String(selectedYear),
       compare: compareParam.length ? compareParam.join(",") : null,
       mode,
+      domain: explorerDomain,
+      metric: explorerMetricInfo?.name ?? null,
     };
     for (const [key, value] of Object.entries({ ...state, ...overrides })) {
       if (value) search.set(key, value);
@@ -451,6 +593,32 @@ export default async function Home({ searchParams }: PageProps) {
             </select>
           </label>
           <label>
+            <span>KPI explorer domain</span>
+            <select name="domain" defaultValue={explorerDomain}>
+              {[...availableByDomain.keys()]
+                .sort()
+                .map((name) => (
+                  <option key={name} value={name}>
+                    {name} ({availableByDomain.get(name)?.length ?? 0} KPIs with
+                    data)
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label>
+            <span>KPI explorer indicator</span>
+            <select
+              name="metric"
+              defaultValue={explorerMetricInfo?.name ?? ""}
+            >
+              {domainMetrics.map((info) => (
+                <option key={info.name} value={info.name}>
+                  {info.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
             <span>Compare States/UTs (multi-select)</span>
             <select
               name="compare"
@@ -468,9 +636,10 @@ export default async function Home({ searchParams }: PageProps) {
           </label>
         </div>
         <p className="filter-footnote">
-          Annual observations only (calendar year, YEAR granularity). District
-          and city comparisons are not part of this platform. Multi-year
-          pooled SRS estimates are not mixed into annual rankings.
+          Annual observations only — calendar YEAR, Indian FISCAL_YEAR
+          (April–March), or a labelled multi-year survey span (e.g. NFHS-5
+          2019–21). District and city comparisons are not part of this
+          platform. Missing years are shown as gaps, never filled.
         </p>
       </form>
 
@@ -539,6 +708,7 @@ export default async function Home({ searchParams }: PageProps) {
           selectedName={geography}
           compareNames={compareNames}
           unit={unit}
+          tooltipExtras={tooltipExtras}
         />
       </section>
 
@@ -676,6 +846,153 @@ export default async function Home({ searchParams }: PageProps) {
             No annual State/UT trend observations are available in this
             deployment for {trendNames.join(", ")}.
           </p>
+        )}
+      </section>
+
+
+      <section className="content-card" aria-labelledby="explorer-heading">
+        <div className="section-heading comparison-heading">
+          <div>
+            <span className="eyebrow">KPI explorer · States/UTs only</span>
+            <h2 id="explorer-heading">
+              {explorerMetricInfo?.name ?? "Indicator"}
+              {explorerMetricInfo ? ` (${explorerDomain})` : ""}
+            </h2>
+            <p>
+              {explorerMetricInfo
+                ? `${explorerMetricInfo.unit} · ${directionLabel(explorerDirection)}. `
+                : ""}
+              {mode === "scores"
+                ? "Domain performance scores (0–10) normalised among States/UTs each year from the latest published value not after that year. "
+                : "Annual actual values as published (calendar year, fiscal year, or labelled survey span). "}
+              Gaps are missing years — shown explicitly, never filled.
+              {explorerDirection === "NEUTRAL" && mode === "scores"
+                ? " This indicator is descriptive (NEUTRAL) and does not contribute to scores, so scores mode shows the domain score."
+                : ""}
+            </p>
+          </div>
+          <span className="record-count">
+            {latestByState.size} States/UTs with data
+          </span>
+        </div>
+        {kpiError ? (
+          <p className="empty-state" role="alert">
+            KPI explorer unavailable: {kpiError}
+          </p>
+        ) : !kpiSeries || !explorerMetricInfo ? (
+          <p className="empty-state">
+            No State/UT KPI data is available in this deployment yet.
+          </p>
+        ) : mode === "scores" ? (
+          explorerScoreHistory.length ? (
+            <ScoreHistoryChart
+              countries={explorerScoreHistory}
+              domainLabel={`${explorerDomain} (India States/UTs)`}
+            />
+          ) : (
+            <p className="empty-state">
+              No {explorerDomain} scores could be calculated for the selected
+              States/UTs.
+            </p>
+          )
+        ) : (
+          <NationalSeriesChart
+            points={kpiSeries.points}
+            names={compareNames}
+            unit={kpiSeries.unit}
+            fromYear={explorerFromYear}
+            toYear={explorerToYear}
+          />
+        )}
+        {kpiSeries && (
+          <>
+            <p className="missing-note">
+              Coverage {explorerFromYear}–{explorerToYear}:{" "}
+              {compareNames
+                .map((name) => {
+                  const yearsPresent = [
+                    ...new Set(
+                      kpiSeries.points
+                        .filter((point) => point.state_name === name)
+                        .map((point) => point.year),
+                    ),
+                  ].sort((a, b) => a - b);
+                  return yearsPresent.length
+                    ? `${name}: ${yearsPresent[0]}–${yearsPresent[yearsPresent.length - 1]} (${yearsPresent.length} of ${explorerToYear - explorerFromYear + 1} years)`
+                    : `${name}: no data`;
+                })
+                .join(" · ")}
+            </p>
+            {rankedLatest.length > 0 && (
+              <div
+                className="table-scroll"
+                role="region"
+                aria-label="Latest KPI values by State or UT"
+                tabIndex={0}
+              >
+                <table>
+                  <caption className="visually-hidden">
+                    Latest {explorerMetricInfo?.name} value per State/UT
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Rank{explorerDirection === "NEUTRAL" ? " (descriptive)" : ""}</th>
+                      <th scope="col">State / UT</th>
+                      <th scope="col">Latest value</th>
+                      <th scope="col">Period</th>
+                      <th scope="col">Source</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rankedLatest.map((point, index) => (
+                      <tr
+                        key={point.state_name}
+                        className={
+                          compareNames.includes(point.state_name)
+                            ? "selected-row"
+                            : undefined
+                        }
+                      >
+                        <td>
+                          {explorerDirection === "NEUTRAL" ? "—" : index + 1}
+                        </td>
+                        <th scope="row">{point.state_name}</th>
+                        <td>
+                          {formatValue(point.value)}{" "}
+                          <span className="table-unit">
+                            {explorerMetricInfo?.unit}
+                          </span>
+                        </td>
+                        <td>
+                          {point.granularity === "MULTI_YEAR"
+                            ? `${point.year}–${point.period_end_year} survey`
+                            : point.granularity === "FISCAL_YEAR"
+                              ? `FY ${point.year}–${String(point.period_end_year).slice(2)}`
+                              : `${point.year}`}
+                        </td>
+                        <td>
+                          {point.source_release ??
+                            point.source_title ??
+                            "Not specified"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {explorerSources.length > 0 && (
+              <p className="missing-note">
+                Sources:{" "}
+                {explorerSources
+                  .map(
+                    (point) =>
+                      `${point.source_title ?? "Source"} (${point.source_release ?? "release not specified"})`,
+                  )
+                  .join(" · ")}
+              </p>
+            )}
+          </>
         )}
       </section>
 

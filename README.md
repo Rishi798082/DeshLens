@@ -31,6 +31,30 @@ The first product slice will focus on healthcare intelligence. It will establish
 
 The SRS IMR ingestion service requires `DATABASE_URL` to persist observations. Set it to a PostgreSQL connection URL before calling the service. Observation batches are committed transactionally; a database error or existing unique-key conflict rolls back the entire batch.
 
+## Phase 2: India States/UTs intelligence
+
+National comparisons cover **States/UTs only**, annual data only, over a
+maximum 20-year window, with missing years shown explicitly.
+
+- **Harvest:** `pipelines/india_states/prepare_sources.py` converts SRS
+  2020, NFHS-5 (2019-21), and the ITIHAS state GDP database (CC BY 4.0)
+  into standard long-form CSVs in `data/processed/india_states/`;
+  `pipelines/india_states/ingest.py` loads them (dry-run by default)
+  into the shared observations table with full source provenance.
+  9 KPIs and ~1,977 State/UT observations are loaded so far (Healthcare,
+  Economy, Demographics); see `docs/india-states-data.md` for the
+  per-domain source matrix, licensing notes, and pending sources.
+- **API:** `GET /api/v1/national/domains|indicators|states|series|scores|scores/history`.
+  Scores mirror the global 0-10 methodology across States/UTs and report
+  weighted coverage plus per-domain latest reporting years; NEUTRAL
+  indicators (e.g. TFR, GVA sector shares) never contribute.
+- **Dashboard:** the KPI explorer on `/` (domain/indicator selects,
+  Actual Values vs Performance Scores toggle, annual charts with
+  missing-year gaps, latest-value rankings, source citations) sits below
+  the IMR spotlight and the interactive India map, whose tooltips now
+  include overall/domain scores, States/UTs-only rank, and latest
+  reporting year.
+
 ## Phase 1: global country intelligence
 
 Phase 1 adds comparative country analytics across the 14 catalogue domains

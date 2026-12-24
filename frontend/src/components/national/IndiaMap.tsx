@@ -5,6 +5,14 @@ import "leaflet/dist/leaflet.css";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+export type IndiaMapScoreExtra = {
+  overall: number | null;
+  domains: Array<{ name: string; score: number | null }>;
+  latestYear: number | null;
+  rank: number | null;
+  coverage: number;
+};
+
 export type IndiaMapProps = {
   /** Database State/UT name -> displayed value (actual or score, per mode). */
   values: Record<string, number>;
@@ -18,6 +26,8 @@ export type IndiaMapProps = {
   selectedName: string;
   compareNames: string[];
   unit: string;
+  /** Optional multi-domain score extras for richer tooltips. */
+  tooltipExtras?: Record<string, IndiaMapScoreExtra>;
 };
 
 const LOW_COLOR = [226, 238, 231] as const;
@@ -55,6 +65,7 @@ export default function IndiaMap({
   selectedName,
   compareNames,
   unit,
+  tooltipExtras,
 }: IndiaMapProps) {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -71,6 +82,7 @@ export default function IndiaMap({
     selectedName,
     compareNames,
     unit,
+    tooltipExtras,
   });
   useEffect(() => {
     propsRef.current = {
@@ -81,6 +93,7 @@ export default function IndiaMap({
       selectedName,
       compareNames,
       unit,
+      tooltipExtras,
     };
   });
 
@@ -152,6 +165,7 @@ export default function IndiaMap({
       ranks: currentRanks,
       stateNames: currentStateNames,
       unit: currentUnit,
+      tooltipExtras: currentExtras,
     } = propsRef.current;
 
     if (layerRef.current) {
@@ -188,7 +202,33 @@ export default function IndiaMap({
         const score = currentScores[dbName];
         const rank = currentRanks[dbName];
         const lines = [`<strong>${dbName}</strong>`];
-        if (actual === undefined) {
+        const extra = currentExtras?.[dbName];
+        if (extra) {
+          lines.push(
+            extra.overall !== null
+              ? `Overall score: <strong>${extra.overall.toFixed(1)} / 10</strong>` +
+                  (extra.rank !== null
+                    ? ` &nbsp;(Rank #${extra.rank} of ${currentStateNames.length} States/UTs)`
+                    : "")
+              : "Overall score: not scored (thin data)",
+          );
+          const scored = extra.domains.filter((d) => d.score !== null);
+          if (scored.length) {
+            lines.push(
+              scored
+                .map(
+                  (d) =>
+                    `${d.name}: <strong>${(d.score as number).toFixed(1)}</strong>`,
+                )
+                .join(" · "),
+            );
+          }
+          if (extra.latestYear !== null) {
+            lines.push(
+              `Latest reporting year: <strong>${extra.latestYear}</strong> · Data coverage ${extra.coverage.toFixed(0)}%`,
+            );
+          }
+        } else if (actual === undefined) {
           lines.push("No IMR data for the selected year.");
         } else {
           lines.push(
